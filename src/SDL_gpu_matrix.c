@@ -499,7 +499,7 @@ void GPU_MatrixMode(GPU_Target* target, int matrix_mode)
     
     context_target = GPU_GetContextTarget();
     if(context_target != NULL && context_target == target->context_target)
-        context_target->context->active_target = target;
+        GPU_SetActiveTarget(target);
 }
 
 float* GPU_GetModel(void)
