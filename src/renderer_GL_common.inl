@@ -632,6 +632,8 @@ static_inline unsigned int getNearestPowerOf2(unsigned int n)
     unsigned int x = 1;
     while(x < n)
     {
+        if(x > 0x80000000u)
+            return 0;  // next shift would overflow; caller must handle 0 as failure
         x <<= 1;
     }
     return x;
@@ -5818,7 +5820,11 @@ static void Flip(GPU_Renderer* renderer, GPU_Target* target)
         makeContextCurrent(renderer, target);
 
     #ifdef SDL_GPU_USE_SDL2
-        SDL_GL_SwapWindow(SDL_GetWindowFromID(renderer->current_context_target->context->windowID));
+        {
+            SDL_Window* flip_window = SDL_GetWindowFromID(renderer->current_context_target->context->windowID);
+            if(flip_window != NULL && !(SDL_GetWindowFlags(flip_window) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)))
+                SDL_GL_SwapWindow(flip_window);
+        }
     #else
         SDL_GL_SwapBuffers();
     #endif
